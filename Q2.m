@@ -24,6 +24,9 @@ end
 aligned = tanh(gamma*(x-centre));
 alignedError = max(abs(U-aligned),[],1);
 lag = xc(end)-centre(end);
+[~,mid] = min(abs(t-T/2));
+firstHalf = (centre(mid)-centre(1))/t(mid);
+secondHalf = (centre(end)-centre(mid))/(T-t(mid));
 
 % Compare the two grids at their common nodes at the final time.
 [xf,Uf] = solveKink(L,x0,v,dx/2,dt/2,[0,T]);
@@ -33,11 +36,15 @@ estimate = 4*d/3;
 
 fprintf('Centre at T = %g: %.9f (exact %.2f)\n',T,centre(end),xc(end));
 fprintf('Mean speed: %.9f\n',(centre(end)-centre(1))/T);
+fprintf('Mean velocity [0,%g]: %.9f\n',t(mid),firstHalf);
+fprintf('Mean velocity [%g,%g]: %.9f\n',t(mid),T,secondHalf);
 fprintf('Centre lag: %.9g, gamma times lag: %.9g\n',lag,gamma*lag);
 fprintf('Maximum error before alignment: %.9g\n',rawError(end));
 fprintf('Maximum error after alignment: %.9g (%.1f%% reduction)\n', ...
     alignedError(end),100*(1-alignedError(end)/rawError(end)));
+fprintf('Maximum aligned error over all sampled times: %.9g\n',max(alignedError));
 fprintf('Fine-grid maximum error: %.9g\n',fineError);
+fprintf('Grid refinement error ratio: %.4f\n',rawError(end)/fineError);
 fprintf('Maximum common-node difference: %.9g\n',d);
 fprintf('Coarse error estimate 4d/3: %.9g (relative difference %.3f%%)\n', ...
     estimate,100*abs(estimate-rawError(end))/rawError(end));
